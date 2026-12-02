@@ -120,3 +120,25 @@ pub fn batch_schema() -> Value {
     ))
     .expect("checked-in batch receipt schema must be valid JSON")
 }
+
+/// Machine-readable result family for exact saved verification artifact checks.
+pub const ARTIFACT_CHECK_KIND: &str = "configuration_bundle_verification_artifact";
+
+/// Validate the caller's digest before any filesystem inspection.
+pub fn check_expected_digest_shape(expected: &str) -> Result<(), Error> {
+    if expected.len() != 64
+        || !expected
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    {
+        return Err(Error::Format);
+    }
+    Ok(())
+}
+
+pub fn artifact_check_schema() -> Value {
+    serde_json::from_str(include_str!(
+        "../schemas/configuration-bundle-verification-artifact.schema.json"
+    ))
+    .expect("checked-in artifact-check schema must be valid JSON")
+}

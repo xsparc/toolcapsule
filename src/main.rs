@@ -1,4 +1,4 @@
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 use ed25519_dalek::SigningKey;
 use std::{
     io::{self, Write},
@@ -68,8 +68,25 @@ impl BundleIdentityGate {
     }
 }
 
+#[derive(Clone, Copy, ValueEnum)]
+enum SavedVerificationKind {
+    Response,
+    BatchReceipt,
+}
+
 #[derive(Subcommand)]
 enum Command {
+    /// Print the result and diagnostic contract for exact saved-record checks.
+    ConfigurationBundleVerificationArtifactSchema,
+    /// Check the format and exact bytes of a saved response or batch receipt.
+    ConfigurationBundleVerificationArtifactCheck {
+        record: PathBuf,
+        #[arg(long, value_enum)]
+        kind: SavedVerificationKind,
+        /// Lowercase SHA-256 of the exact bytes, retained independently.
+        #[arg(long)]
+        expected_sha256: String,
+    },
     /// Print the closed bundle and export verification response schema.
     ConfigurationBundleVerificationSchema,
     /// Check a saved response's format without verifying any referenced evidence.
@@ -437,6 +454,9 @@ fn print_json(value: &impl serde::Serialize) -> Result<(), Error> {
 async fn main() -> std::process::ExitCode {
     let cli = Cli::parse();
     let diagnostic = match &cli.command {
+        Command::ConfigurationBundleVerificationArtifactCheck { .. } => {
+            Some(bundle_verification::ARTIFACT_CHECK_KIND)
+        }
         Command::ConfigurationBundleVerificationBatchCheck { .. } => {
             Some("configuration_bundle_verification_batch_receipt")
         }
@@ -483,7 +503,13 @@ async fn main() -> std::process::ExitCode {
         }
         Err(error) => {
             if let Some(kind) = diagnostic {
-                let code = configuration::error_code(&error);
+                let code = if kind == bundle_verification::ARTIFACT_CHECK_KIND
+                    && matches!(error, Error::Digest)
+                {
+                    "artifact_digest_mismatch"
+                } else {
+                    configuration::error_code(&error)
+                };
                 json_error(kind, code);
             } else {
                 eprintln!("toolcapsule: {error}");
@@ -501,6 +527,46 @@ fn json_error(kind: &str, code: &str) {
 
 async fn execute(cli: Cli) -> Result<u8, Error> {
     match cli.command {
+        Command::ConfigurationBundleVerificationArtifactSchema => {
+            print_json(&bundle_verification::artifact_check_schema())?;
+        }
+        Command::ConfigurationBundleVerificationArtifactCheck {
+            record,
+            kind,
+            expected_sha256,
+        } => {
+            bundle_verification::check_expected_digest_shape(&expected_sha256)?;
+            // Keep these operator-selected paths in a stable directory.
+            if !std::fs::symlink_metadata(&record).is_ok_and(|m| m.is_file()) {
+                return Err(Error::Io);
+            }
+            let file = std::fs::File::open(&record).map_err(|_| Error::Io)?;
+            if !file.metadata().is_ok_and(|m| m.is_file()) {
+                return Err(Error::Io);
+            }
+            let raw = read_bounded(file, bundle_verification::MAX_RESPONSE_BYTES)?;
+            let record_kind = match kind {
+                SavedVerificationKind::Response => {
+                    bundle_verification::read_response(&raw)?;
+                    "response"
+                }
+                SavedVerificationKind::BatchReceipt => {
+                    bundle_verification::check_batch_receipt(&raw)?;
+                    "batch_receipt"
+                }
+            };
+            if digest(&raw) != expected_sha256 {
+                return Err(Error::Digest);
+            }
+            print_json(&serde_json::json!({
+                "schema_version": 1,
+                "kind": bundle_verification::ARTIFACT_CHECK_KIND,
+                "record_kind": record_kind,
+                "format_valid": true,
+                "exact_bytes_matched": true,
+                "interpretation": "saved_record_bytes_not_underlying_evidence"
+            }))?;
+        }
         Command::ConfigurationBundleVerificationSchema => {
             print_json(&bundle_verification::schema())?
         }
