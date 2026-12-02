@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ToolCapsule saved verification artifact result",
+  "description": "Checks only the explicitly supplied saved record against an independently retained digest, not its underlying evidence.",
+  "type": "object",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "required": ["schema_version", "kind", "record_kind", "format_valid", "exact_bytes_matched", "interpretation"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "kind": { "const": "configuration_bundle_verification_artifact" },
+        "record_kind": { "enum": ["response", "batch_receipt"] },
+        "format_valid": { "const": true },
+        "exact_bytes_matched": { "const": true },
+        "interpretation": { "const": "saved_record_bytes_not_underlying_evidence" }
+      }
+    },
+    {
+      "additionalProperties": false,
+      "required": ["schema_version", "kind", "error"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "kind": { "const": "configuration_bundle_verification_artifact" },
+        "error": { "enum": ["invalid_format", "input_too_large", "io_error", "artifact_digest_mismatch"] }
+      }
+    }
+  ]
+}
