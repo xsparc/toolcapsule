@@ -179,3 +179,8 @@ Verification: `docs/governance/bundle-review-validation.md`. Next five tasks: `d
 
 Implemented `docs/decisions/0026-bundle-identity.md`. Workflow: `docs/bundle-identity.md`.
 Evidence: `docs/governance/bundle-identity-validation.md`. Next five tasks: `docs/next-milestone.md`.
+
+## TC-FORMAT-DIAGNOSTICS: Format diagnostics (2026-12-06)
+
+Decision: `docs/decisions/0027-format-diagnostics.md`. Usage and limitations: `docs/format-diagnostics.md`.
+Evidence: `docs/governance/format-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.

@@ -199,3 +199,8 @@ checker make that receipt usable by other tools without equating successful
 parsing with verification of package, source, identity, or export evidence.
 An acceptance regression passes actual batch output to the checker and
 covers malformed records, inconsistent totals, and output non-disclosure.
+
+## TC-FORMAT-DIAGNOSTICS: Format diagnostics (2026-12-06)
+
+Decision: `docs/decisions/0027-format-diagnostics.md`. Usage and limitations: `docs/format-diagnostics.md`.
+Evidence: `docs/governance/format-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.

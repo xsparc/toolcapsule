@@ -164,3 +164,5 @@ See [Portable retained review](docs/portable-retained-review.md) for the portabl
 [Bundle review](docs/bundle-review.md) documents the portable review commands and their limits.
 
 [Bundle identity](docs/bundle-identity.md) documents the new behavior and limits.
+
+See [format diagnostics](docs/format-diagnostics.md) for the new offline review contract.

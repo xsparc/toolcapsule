@@ -72,6 +72,8 @@ impl BundleIdentityGate {
 enum Command {
     /// Print the closed bundle and export verification response schema.
     ConfigurationBundleVerificationSchema,
+    /// Print the fixed failure contract for saved verification format checks.
+    ConfigurationBundleVerificationDiagnosticSchema,
     /// Check a saved response's format without verifying any referenced evidence.
     ConfigurationBundleVerificationCheck { response: PathBuf },
     /// Print the JSON Schema for batch verification format counts.
@@ -501,6 +503,14 @@ fn json_error(kind: &str, code: &str) {
 
 async fn execute(cli: Cli) -> Result<u8, Error> {
     match cli.command {
+        Command::ConfigurationBundleVerificationDiagnosticSchema => {
+            print_json(
+                &serde_json::from_str::<serde_json::Value>(include_str!(
+                    "../schemas/configuration-bundle-verification-diagnostic.schema.json"
+                ))
+                .map_err(|_| Error::Format)?,
+            )?;
+        }
         Command::ConfigurationBundleVerificationSchema => {
             print_json(&bundle_verification::schema())?
         }

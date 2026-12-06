@@ -817,3 +817,31 @@ roadmap_refs = ["docs/roadmap.md"]
 approval_ref = "conversation:2026-11-28-open-source-feature-prs"
 acceptance_refs = ["docs/bundle-identity.md"]
 evidence_refs = ["tests/bundle_identity.rs", "docs/governance/verification.md"]
+
+[[research_decisions]]
+id = "RD-FORMAT-DIAGNOSTICS"
+disposition = "adopted"
+source_refs = ["docs/governance/format-diagnostics-direction.md"]
+design_refs = ["docs/decisions/0027-format-diagnostics.md"]
+
+[[requirements]]
+id = "REQ-FORMAT-DIAGNOSTICS"
+statement = "Format diagnostics with bounded input and explicit evidence semantics."
+status = "implemented"
+objective_ids = ["OBJ-SAFE-TOOLS"]
+roadmap_refs = ["docs/roadmap.md"]
+design_refs = ["docs/decisions/0027-format-diagnostics.md"]
+risk_refs = ["docs/format-diagnostics.md"]
+implementation_refs = ["src/main.rs", "schemas/configuration-bundle-verification-diagnostic.schema.json"]
+verification_refs = ["tests/verification_diagnostic.rs"]
+validation_refs = ["docs/governance/format-diagnostics-validation.md"]
+
+[[work_items]]
+id = "TC-FORMAT-DIAGNOSTICS"
+title = "Format diagnostics"
+status = "closed"
+requirement_ids = ["REQ-FORMAT-DIAGNOSTICS"]
+roadmap_refs = ["docs/roadmap.md"]
+approval_ref = "conversation:2026-12-06-next-autonomous-milestone-and-draft-prs"
+acceptance_refs = ["docs/decisions/0027-format-diagnostics.md"]
+evidence_refs = ["tests/verification_diagnostic.rs", "docs/governance/format-diagnostics-validation.md"]
