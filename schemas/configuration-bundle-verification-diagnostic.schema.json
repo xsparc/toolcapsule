@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bundle verification format diagnostic",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "configuration_bundle_verification_response",
+        "configuration_bundle_verification_batch_receipt"
+      ]
+    },
+    "error": {
+      "type": "string",
+      "enum": [
+        "invalid_format",
+        "invalid_configuration",
+        "input_too_large",
+        "io_error",
+        "validation_failed"
+      ]
+    }
+  }
+}
