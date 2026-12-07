@@ -135,3 +135,9 @@ Evidence: `docs/governance/bundle-identity-validation.md`. Next five tasks: `doc
 
 Decision: `docs/decisions/0027-format-diagnostics.md`. Usage and limitations: `docs/format-diagnostics.md`.
 Evidence: `docs/governance/format-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.
+
+## 2026-12-08: Validate saved format diagnostics
+
+TC-SAVED-DIAGNOSTICS extends the offline workflow. Design: `docs/decisions/0028-saved-format-diagnostics.md`.
+Observed checks and limits: `docs/governance/saved-format-diagnostics-validation.md`.
+Draft review remains pending; historical evidence is unchanged.

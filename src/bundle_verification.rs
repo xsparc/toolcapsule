@@ -6,6 +6,41 @@ use serde_json::Value;
 /// Maximum bytes accepted for a single response, including whitespace.
 pub const MAX_RESPONSE_BYTES: usize = 4096;
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FormatDiagnostic {
+    schema_version: u8,
+    kind: String,
+    error: String,
+}
+
+/// Validate a saved failure record's format, without repeating its claimed check.
+pub fn check_diagnostic(raw: &[u8]) -> Result<(), Error> {
+    if raw.len() > MAX_RESPONSE_BYTES {
+        return Err(Error::InputLimit);
+    }
+    require_object(raw)?;
+    let record: FormatDiagnostic = serde_json::from_slice(raw).map_err(|_| Error::Format)?;
+    if record.schema_version != 1
+        || !matches!(
+            record.kind.as_str(),
+            "configuration_bundle_verification_response"
+                | "configuration_bundle_verification_batch_receipt"
+        )
+        || !matches!(
+            record.error.as_str(),
+            "invalid_format"
+                | "invalid_configuration"
+                | "input_too_large"
+                | "io_error"
+                | "validation_failed"
+        )
+    {
+        return Err(Error::Format);
+    }
+    Ok(())
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum VerificationKind {

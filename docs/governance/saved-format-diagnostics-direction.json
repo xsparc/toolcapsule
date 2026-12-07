@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "cb82598b3c187265119ee4130d281bb28c1af1ca",
+  "scanned_at": "2026-12-08",
+  "coverage": [
+    "focused next-milestone handoff and current GitHub PRs",
+    "existing offline producer/consumer contracts",
+    "primary specification and input/publication boundaries"
+  ],
+  "findings": [
+    {
+      "finding": "Check retained format diagnostics without opening packages, trust stores or guest components.",
+      "source_event_date": null,
+      "citations": [
+        "https://json-schema.org/understanding-json-schema/reference/object"
+      ],
+      "confidence": "high for the documented contract; demand is the saved handoff and maintainer request",
+      "relevance": "Add `configuration-bundle-verification-diagnostic-check PATH` and a bounded SDK validator for the published diagnostic schema. Keep the two admitted kinds and five error codes. Read at most 4096 bytes plus a sentinel, reject final symlinks/nonregular files, and return fixed validity-only JSON.",
+      "direction_alignment": "extends the existing offline boundary",
+      "opportunity_or_risk": "Format validity is not proof of the recorded failure or execution authority. Use stable operator-controlled directories: the portable pre-open metadata check is not an atomic no-follow or nonblocking open. No dependencies or runtime capabilities change. Error output for this new command uses kind `configuration_bundle_verification_diagnostic`; it is distinct from the saved input contract.",
+      "engineering_cost": "bounded CLI/reader, regression tests and documentation; no dependency change",
+      "disposition": "adopt",
+      "roadmap_delta": "TC-SAVED-DIAGNOSTICS",
+      "verification_needed": "Exercise every kind/error pair from the schema through the CLI, including a real emitted diagnostic. Reject arrays, duplicates, unknown fields, unsupported literals, invalid UTF-8, trailing data and oversized records. Preserve input bytes and sanitize failures."
+    }
+  ],
+  "overall_recommendation": "Add `configuration-bundle-verification-diagnostic-check PATH` and a bounded SDK validator for the published diagnostic schema. Keep the two admitted kinds and five error codes. Read at most 4096 bytes plus a sentinel, reject final symlinks/nonregular files, and return fixed validity-only JSON.",
+  "evidence_gaps": [
+    "No independent reviewer result is claimed.",
+    "No new dependency advisory scan or physical-target validation was performed."
+  ]
+}
