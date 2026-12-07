@@ -845,3 +845,36 @@ roadmap_refs = ["docs/roadmap.md"]
 approval_ref = "conversation:2026-12-06-next-autonomous-milestone-and-draft-prs"
 acceptance_refs = ["docs/decisions/0027-format-diagnostics.md"]
 evidence_refs = ["tests/verification_diagnostic.rs", "docs/governance/format-diagnostics-validation.md"]
+
+[[requirements]]
+id = "REQ-TC-SAVED-DIAGNOSTICS"
+statement = "Check retained format diagnostics without opening packages, trust stores or guest components."
+status = "implemented"
+objective_ids = ["OBJ-SAFE-TOOLS"]
+roadmap_refs = ["docs/roadmap.md"]
+design_refs = ["docs/decisions/0028-saved-format-diagnostics.md"]
+implementation_refs = ["src/bundle_verification.rs", "src/main.rs"]
+verification_refs = ["tests/saved_diagnostic.rs", "tests/verification_diagnostic.rs"]
+validation_refs = ["docs/governance/saved-format-diagnostics-validation.md"]
+risk_refs = ["docs/saved-format-diagnostics.md"]
+
+[[work_items]]
+id = "TC-SAVED-DIAGNOSTICS"
+title = "Validate saved format diagnostics"
+status = "closed"
+requirement_ids = ["REQ-TC-SAVED-DIAGNOSTICS"]
+roadmap_refs = ["docs/roadmap.md"]
+approval_ref = "conversation:2026-12-07-next-milestone-draft-prs"
+acceptance_refs = ["docs/decisions/0028-saved-format-diagnostics.md"]
+evidence_refs = ["tests/saved_diagnostic.rs", "tests/verification_diagnostic.rs", "docs/governance/saved-format-diagnostics-validation.md"]
+
+[[research_decisions]]
+id = "RD-TC-SAVED-DIAGNOSTICS"
+disposition = "adopted"
+source_refs = ["docs/governance/saved-format-diagnostics-direction.json"]
+source_urls = ["https://json-schema.org/understanding-json-schema/reference/object"]
+observed_on = "2026-12-08"
+reviewed_on = "2026-12-08"
+review_due = "2027-01-08"
+design_refs = ["docs/decisions/0028-saved-format-diagnostics.md"]
+decision_ref = "docs/decisions/0028-saved-format-diagnostics.md"

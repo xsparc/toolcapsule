@@ -74,6 +74,8 @@ enum Command {
     ConfigurationBundleVerificationSchema,
     /// Print the fixed failure contract for saved verification format checks.
     ConfigurationBundleVerificationDiagnosticSchema,
+    /// Validate a saved format diagnostic without opening evidence or executing tools.
+    ConfigurationBundleVerificationDiagnosticCheck { diagnostic: PathBuf },
     /// Check a saved response's format without verifying any referenced evidence.
     ConfigurationBundleVerificationCheck { response: PathBuf },
     /// Print the JSON Schema for batch verification format counts.
@@ -439,6 +441,9 @@ fn print_json(value: &impl serde::Serialize) -> Result<(), Error> {
 async fn main() -> std::process::ExitCode {
     let cli = Cli::parse();
     let diagnostic = match &cli.command {
+        Command::ConfigurationBundleVerificationDiagnosticCheck { .. } => {
+            Some("configuration_bundle_verification_diagnostic")
+        }
         Command::ConfigurationBundleVerificationBatchCheck { .. } => {
             Some("configuration_bundle_verification_batch_receipt")
         }
@@ -503,6 +508,36 @@ fn json_error(kind: &str, code: &str) {
 
 async fn execute(cli: Cli) -> Result<u8, Error> {
     match cli.command {
+        Command::ConfigurationBundleVerificationDiagnosticCheck { diagnostic } => {
+            // Stable operator-controlled directories are required: the portable
+            // pre-open check is not an atomic no-follow/nonblocking open.
+            if !std::fs::symlink_metadata(&diagnostic).is_ok_and(|m| m.is_file()) {
+                return Err(Error::Io);
+            }
+            let file = std::fs::File::open(&diagnostic).map_err(|_| Error::Io)?;
+            let metadata = file.metadata().map_err(|_| Error::Io)?;
+            if !metadata.is_file() {
+                return Err(Error::Io);
+            }
+            if metadata.len() > bundle_verification::MAX_RESPONSE_BYTES as u64 {
+                return Err(Error::InputLimit);
+            }
+            let raw = read_bounded(&file, bundle_verification::MAX_RESPONSE_BYTES)?;
+            let finished = file.metadata().map_err(|_| Error::Io)?;
+            if raw.len() as u64 != metadata.len()
+                || finished.len() != metadata.len()
+                || finished.modified().map_err(|_| Error::Io)?
+                    != metadata.modified().map_err(|_| Error::Io)?
+            {
+                return Err(Error::Io);
+            }
+            bundle_verification::check_diagnostic(&raw)?;
+            print_json(&serde_json::json!({
+                "schema_version": 1,
+                "valid": true,
+                "interpretation": "verification_diagnostic_validity_only"
+            }))?;
+        }
         Command::ConfigurationBundleVerificationDiagnosticSchema => {
             print_json(
                 &serde_json::from_str::<serde_json::Value>(include_str!(

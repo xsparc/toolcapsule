@@ -204,3 +204,11 @@ covers malformed records, inconsistent totals, and output non-disclosure.
 
 Decision: `docs/decisions/0027-format-diagnostics.md`. Usage and limitations: `docs/format-diagnostics.md`.
 Evidence: `docs/governance/format-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.
+
+## TC-SAVED-DIAGNOSTICS: Validate saved format diagnostics
+
+Add `configuration-bundle-verification-diagnostic-check PATH` and a bounded SDK validator for the published diagnostic schema. Keep the two admitted kinds and five error codes. Read at most 4096 bytes plus a sentinel, reject final symlinks/nonregular files, and return fixed validity-only JSON.
+
+Acceptance: Exercise every kind/error pair from the schema through the CLI, including a real emitted diagnostic. Reject arrays, duplicates, unknown fields, unsupported literals, invalid UTF-8, trailing data and oversized records. Preserve input bytes and sanitize failures.
+
+Design: `docs/decisions/0028-saved-format-diagnostics.md`. Evidence: `docs/governance/saved-format-diagnostics-validation.md`.

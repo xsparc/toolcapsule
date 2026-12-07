@@ -184,3 +184,9 @@ Evidence: `docs/governance/bundle-identity-validation.md`. Next five tasks: `doc
 
 Decision: `docs/decisions/0027-format-diagnostics.md`. Usage and limitations: `docs/format-diagnostics.md`.
 Evidence: `docs/governance/format-diagnostics-validation.md`. Next five planned tasks: `docs/next-milestone.md`.
+
+## Validate saved format diagnostics
+
+Add `configuration-bundle-verification-diagnostic-check PATH` and a bounded SDK validator for the published diagnostic schema. Keep the two admitted kinds and five error codes. Read at most 4096 bytes plus a sentinel, reject final symlinks/nonregular files, and return fixed validity-only JSON.
+
+See `docs/decisions/0028-saved-format-diagnostics.md` for the evidence boundary.
