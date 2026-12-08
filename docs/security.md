@@ -52,15 +52,21 @@ See [checkpoint custody](audit-checkpoints.md).
 
 ## Runtime security patch, 2026-10-26
 
-Use Wasmtime/wasmtime-wasi 49.0.4. The previous 49.0.3 pin is affected by
+The October update pinned Wasmtime/wasmtime-wasi 49.0.4. The previous 49.0.3 pin is affected by
 [RUSTSEC-2026-0379](https://rustsec.org/advisories/RUSTSEC-2026-0379.html):
 Cranelift on AArch64 can miscompile a large branch table and permit a sandbox
 escape. The [upstream 49.0.4 release](https://github.com/bytecodealliance/wasmtime/releases/tag/v49.0.4)
 contains the patch. Guest capabilities and signatures do not replace an engine
 security update.
 
-The runtime profile now identifies 49.0.4. Preserve old receipts and audit
+That runtime profile identified 49.0.4. Preserve old receipts and audit
 checkpoints as historical evidence; do not relabel them with the new profile.
 Replay rejects 49.0.3 receipts. Rebuild and restart integrating workers so old
 prepared tools, cache entries and retained handles cannot keep the old engine
 alive. This change does not migrate persisted evidence or deploy workers.
+
+## Update the pinned runtime and replay identity
+
+Use Wasmtime and wasmtime-wasi 49.0.7 for WASI 0.2 execution. The runtime profile includes the engine version. Workers must be rebuilt and restarted before they use the patched engine. Keep earlier receipts as historical records. A worker running 49.0.7 rejects replay under a different profile.
+
+Upstream patch history covers the fixes since the 49.0.4 pin. [49.0.5](https://github.com/bytecodealliance/wasmtime/releases/tag/v49.0.5), [49.0.6](https://github.com/bytecodealliance/wasmtime/releases/tag/v49.0.6), [49.0.7](https://github.com/bytecodealliance/wasmtime/releases/tag/v49.0.7).
