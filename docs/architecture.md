@@ -2,7 +2,7 @@
 
 ToolCapsule is an embeddable Rust library with thin CLI and MCP adapters.
 The initial contract is a WASI 0.2 command: UTF-8 input on stdin, bounded stdout
-and stderr, and an exit result. Wasmtime is pinned to stable 49.0.4 in the
+and stderr, and an exit result. Wasmtime is pinned to stable 49.0.7 in the
 execution slice. WASI 0.3 async integration is a subsequent compatibility slice.
 
 ## Trust and execution boundaries
@@ -190,3 +190,7 @@ Evidence: `docs/governance/format-diagnostics-validation.md`. Next five planned 
 Add `configuration-bundle-verification-diagnostic-check PATH` and a bounded SDK validator for the published diagnostic schema. Keep the two admitted kinds and five error codes. Read at most 4096 bytes plus a sentinel, reject final symlinks/nonregular files, and return fixed validity-only JSON.
 
 See `docs/decisions/0028-saved-format-diagnostics.md` for the evidence boundary.
+
+## Update the pinned runtime and replay identity
+
+Use Wasmtime and wasmtime-wasi 49.0.7 for WASI 0.2 execution. The runtime profile includes the engine version. Workers must be rebuilt and restarted before they use the patched engine. Keep earlier receipts as historical records. A worker running 49.0.7 rejects replay under a different profile.

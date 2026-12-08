@@ -212,3 +212,7 @@ Add `configuration-bundle-verification-diagnostic-check PATH` and a bounded SDK 
 Acceptance: Exercise every kind/error pair from the schema through the CLI, including a real emitted diagnostic. Reject arrays, duplicates, unknown fields, unsupported literals, invalid UTF-8, trailing data and oversized records. Preserve input bytes and sanitize failures.
 
 Design: `docs/decisions/0028-saved-format-diagnostics.md`. Evidence: `docs/governance/saved-format-diagnostics-validation.md`.
+
+## Update the pinned runtime and replay identity
+
+Use Wasmtime and wasmtime-wasi 49.0.7 for WASI 0.2 execution. See [verification](../tests/runtime.rs).

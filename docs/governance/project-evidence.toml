@@ -878,3 +878,13 @@ reviewed_on = "2026-12-08"
 review_due = "2027-01-08"
 design_refs = ["docs/decisions/0028-saved-format-diagnostics.md"]
 decision_ref = "docs/decisions/0028-saved-format-diagnostics.md"
+
+[[work_items]]
+id = "TC-ENGINE-MAINTENANCE"
+title = "Update the pinned runtime and replay identity"
+status = "closed"
+requirement_ids = ["REQ-WASI-RUNTIME"]
+roadmap_refs = ["docs/roadmap.md"]
+approval_ref = "conversation:2026-12-08-portfolio-milestones"
+acceptance_refs = ["docs/architecture.md"]
+evidence_refs = ["tests/runtime.rs"]
