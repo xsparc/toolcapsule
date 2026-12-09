@@ -1,6 +1,6 @@
 # Development
 
-Install Rust 1.96 or newer and the WASI target, then build the real fixture before
+Install Rust 1.97 or newer and the WASI target, then build the real fixture before
 running tests. The fixture is generated locally, never downloaded as a binary.
 
 ```sh
@@ -11,6 +11,8 @@ cargo fmt --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 cargo test --locked --example benchmark
+cargo install cargo-audit --version 0.22.2 --locked
+cargo audit --deny warnings
 python -B -m unittest discover -s scripts -p test_governance.py
 python scripts/check_governance.py --today --strict
 ```
