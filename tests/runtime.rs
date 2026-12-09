@@ -473,7 +473,7 @@ async fn real_wasi_command_denies_host_access_and_cancels_host_waits() {
 
 #[tokio::test]
 async fn receipts_from_previous_engine_profile_are_not_replayed() {
-    const CURRENT: &str = "toolcapsule-v1-wasmtime-49.0.7-wasip2-fixed-clock-cycle-rng";
+    const CURRENT: &str = "toolcapsule-v1-wasmtime-50.0.4-wasip2-fixed-clock-cycle-rng";
     let tool = tool(command("i32.const 0", ""), Limits::default());
     let input = b"profile-bound replay";
     let result = tool.run(input, 42).await.unwrap();
@@ -481,8 +481,8 @@ async fn receipts_from_previous_engine_profile_are_not_replayed() {
     let mut receipt = Receipt::new(&tool, input, 42, &result);
     assert_eq!(receipt.profile, CURRENT);
     receipt.replay(&tool, input).await.unwrap();
-    for previous in ["49.0.3", "49.0.4", "49.0.5", "49.0.6"] {
-        receipt.profile = CURRENT.replace("49.0.7", previous);
+    for previous in ["49.0.3", "49.0.4", "49.0.5", "49.0.6", "49.0.7", "50.0.3"] {
+        receipt.profile = CURRENT.replace("50.0.4", previous);
         assert!(matches!(
             receipt.replay(&tool, input).await,
             Err(Error::Replay)

@@ -55,7 +55,7 @@ capability policy, guest ABI and replay profile are unchanged.
 
 The 2026-10-22 request continues delegated scope selection and draft delivery.
 ADR 0007 closes the retained-chain-head verification gap without depending on
-TC010's still-open catalog PR. Acceptance covers anchored prefix/exact verification,
+TC010's catalog PR #14 (subsequently closed unmerged). Acceptance covers anchored prefix/exact verification,
 exclusive checkpoint export and valid rewrite/truncation rejection.
 
 ## TC012: Signed audit checkpoints
@@ -215,4 +215,12 @@ Design: `docs/decisions/0028-saved-format-diagnostics.md`. Evidence: `docs/gover
 
 ## Update the pinned runtime and replay identity
 
-Use Wasmtime and wasmtime-wasi 49.0.7 for WASI 0.2 execution. See [verification](../tests/runtime.rs).
+The historical maintenance slice selected 49.0.7. The security migration below supersedes that pin.
+
+## TC-SECURITY-MIGRATION: restore the dependency security foundation
+
+Prioritize the failing full-lockfile audit before MCP catalog work or additional
+offline evidence features. [ADR 0029](decisions/0029-runtime-security-migration.md)
+selects patched Wasmtime 50.0.4, Ed25519 dependencies and affected transitive
+patches, a new replay profile, fixed signature compatibility fixtures and a
+mandatory CI advisory gate. See [validation](governance/security-migration-validation.md).

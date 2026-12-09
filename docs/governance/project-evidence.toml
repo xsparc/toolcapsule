@@ -2,6 +2,34 @@ schema_version = 1
 project = "toolcapsule"
 
 [[research_decisions]]
+id = "RD-SECURITY-MIGRATION"
+disposition = "adopted"
+source_refs = ["docs/governance/security-migration-direction.json"]
+design_refs = ["docs/decisions/0029-runtime-security-migration.md"]
+
+[[requirements]]
+id = "REQ-SECURITY-MIGRATION"
+statement = "Run a patched runtime with compatible signed wire formats, distinct replay identity and a full dependency audit gate."
+status = "implemented"
+objective_ids = ["OBJ-SAFE-TOOLS"]
+roadmap_refs = ["docs/roadmap.md"]
+design_refs = ["docs/decisions/0029-runtime-security-migration.md"]
+risk_refs = ["docs/security.md"]
+implementation_refs = ["Cargo.toml", "Cargo.lock", "src/runtime.rs", ".github/workflows/ci.yml"]
+verification_refs = ["tests/runtime.rs", "tests/signing_compatibility.rs"]
+validation_refs = ["docs/governance/security-migration-validation.md"]
+
+[[work_items]]
+id = "TC-SECURITY-MIGRATION"
+title = "Repair the runtime and signing dependency security foundation"
+status = "closed"
+requirement_ids = ["REQ-SECURITY-MIGRATION"]
+roadmap_refs = ["docs/roadmap.md"]
+approval_ref = "conversation:2026-12-09-complete-autonomous-portfolio-sweep"
+acceptance_refs = ["docs/decisions/0029-runtime-security-migration.md"]
+evidence_refs = ["tests/signing_compatibility.rs", "tests/runtime.rs", "docs/governance/security-migration-validation.md"]
+
+[[research_decisions]]
 id = "RD-SHARED-ADMISSION"
 disposition = "adopted"
 source_refs = ["docs/governance/pool-direction.md"]

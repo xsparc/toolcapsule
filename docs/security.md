@@ -67,6 +67,6 @@ alive. This change does not migrate persisted evidence or deploy workers.
 
 ## Update the pinned runtime and replay identity
 
-Use Wasmtime and wasmtime-wasi 49.0.7 for WASI 0.2 execution. The runtime profile includes the engine version. Workers must be rebuilt and restarted before they use the patched engine. Keep earlier receipts as historical records. A worker running 49.0.7 rejects replay under a different profile.
+Use Wasmtime and wasmtime-wasi 50.0.4 for WASI 0.2 execution. The runtime profile includes the engine version. Workers must be rebuilt and restarted before they use the patched engine. Keep earlier receipts as historical records. A worker running 50.0.4 rejects replay under a different profile.
 
-Upstream patch history covers the fixes since the 49.0.4 pin. [49.0.5](https://github.com/bytecodealliance/wasmtime/releases/tag/v49.0.5), [49.0.6](https://github.com/bytecodealliance/wasmtime/releases/tag/v49.0.6), [49.0.7](https://github.com/bytecodealliance/wasmtime/releases/tag/v49.0.7).
+The December advisories have no patched 49.x range; [50.0.4](https://github.com/bytecodealliance/wasmtime/releases/tag/v50.0.4) is the selected patched line. The complete lockfile audit runs in CI with warnings denied. See [ADR 0029](decisions/0029-runtime-security-migration.md) for dependency, signature-compatibility and replay boundaries. A clean dependency scan is point-in-time evidence, not a sandbox security certification.

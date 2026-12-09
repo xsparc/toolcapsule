@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "3f40b34b50a6a49d145c135c9a6e9f130557c625",
+  "scanned_at": "2026-12-09",
+  "coverage": ["default-branch code and CI", "all PR states and open issues", "full locked dependency RustSec audit", "accepted runtime and checkpoint decisions"],
+  "findings": [{
+    "finding": "A green execution matrix omitted advisory scanning; the lockfile reports 19 vulnerabilities and five warnings.",
+    "source_event_date": "2026-12-06",
+    "citations": [
+      "https://rustsec.org/advisories/RUSTSEC-2026-0634.html",
+      "https://github.com/bytecodealliance/wasmtime/releases/tag/v50.0.4",
+      "https://rustsec.org/advisories/RUSTSEC-2026-0620.html",
+      "https://rustsec.org/advisories/RUSTSEC-2026-0649.html",
+      "https://rustsec.org/advisories/RUSTSEC-2026-0650.html",
+      "https://rustsec.org/advisories/RUSTSEC-2026-0592.html",
+      "https://rustsec.org/advisories/RUSTSEC-2026-0486.html",
+      "https://www.rfc-editor.org/rfc/rfc8032#section-7.1"
+    ],
+    "confidence": "high for the resolved dependency findings; exploit reachability is not established",
+    "relevance": "Untrusted component execution and signed-package admission depend directly on the affected engine and cryptography libraries.",
+    "direction_alignment": "repair the existing execution trust boundary before expanding its interface",
+    "opportunity_or_risk": "Wasmtime requires a maintained release-line migration and Rust 1.97; Ed25519 key types change major version. Preserve capability denial and signed wire bytes, invalidate older execution replay profiles.",
+    "engineering_cost": "bounded dependency migration, complete execution matrix, signature compatibility tests and audit CI",
+    "disposition": "adopt",
+    "roadmap_delta": "TC-SECURITY-MIGRATION",
+    "verification_needed": "fresh WASI fixture, full Rust/benchmark/governance suites, strict Clippy/fmt, fixed old signatures, RFC vector, prior replay rejection and zero cargo-audit findings"
+  }],
+  "overall_recommendation": "Restore dependency security with a permanent audit gate; defer the closed unmerged MCP catalog PR #14 until this foundation is reviewed.",
+  "evidence_gaps": ["No exploit reproduction or independent sandbox audit.", "A clean advisory scan is time-bounded and does not establish absence of vulnerabilities."]
+}
