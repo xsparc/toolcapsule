@@ -916,3 +916,13 @@ roadmap_refs = ["docs/roadmap.md"]
 approval_ref = "conversation:2026-12-08-portfolio-milestones"
 acceptance_refs = ["docs/architecture.md"]
 evidence_refs = ["tests/runtime.rs"]
+
+[[work_items]]
+id = "TC-DUPLEX-OUTPUT"
+title = "Verify independent output budgets and receipt binding under batch reuse"
+status = "active"
+requirement_ids = ["REQ-WASI-RUNTIME"]
+roadmap_refs = ["docs/roadmap.md"]
+approval_ref = "conversation:2026-12-12-portfolio-sweep"
+acceptance_refs = ["docs/architecture.md"]
+evidence_refs = ["tests/runtime.rs", "examples/guest.rs"]

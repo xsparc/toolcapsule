@@ -489,3 +489,43 @@ async fn receipts_from_previous_engine_profile_are_not_replayed() {
         ));
     }
 }
+
+#[tokio::test]
+async fn independent_wasi_stream_limits_survive_batch_reuse_and_bind_replay() {
+    let tool = Arc::new(tool(
+        std::fs::read("target/fixtures/guest.wasm").unwrap(),
+        Limits {
+            output_bytes: 64,
+            ..Limits::default()
+        },
+    ));
+    let inputs = ["duplex", "overflow-err", "fail", "overflow-out", "next"];
+    let jobs = inputs
+        .iter()
+        .enumerate()
+        .map(|(i, s)| Invocation {
+            seed: i as u64,
+            input: s.as_bytes().to_vec(),
+        })
+        .collect();
+    let results = run_batch(tool.clone(), jobs, 2).await.unwrap();
+    assert_eq!(results.len(), inputs.len());
+    for i in [0, 1, 3] {
+        assert_eq!(results[i].stdout, [b'a'; 64]);
+        assert_eq!(results[i].stderr, [b'b'; 64]);
+    }
+    assert_eq!(results[0].outcome, Outcome::Success);
+    assert_eq!(results[2].outcome, Outcome::GuestError);
+    assert!(results[2].stdout.is_empty() && results[2].stderr.is_empty());
+    assert_eq!(results[4].outcome, Outcome::Success);
+    assert_eq!(results[4].stdout, b"NEXT");
+    assert!(results[4].stderr.is_empty());
+
+    let mut receipt = Receipt::new(&tool, b"duplex", 0, &results[0]);
+    assert_eq!(receipt.replay(&tool, b"duplex").await.unwrap(), results[0]);
+    receipt.stderr_sha256.clone_from(&receipt.stdout_sha256);
+    assert!(matches!(
+        receipt.replay(&tool, b"duplex").await,
+        Err(Error::Replay)
+    ));
+}
