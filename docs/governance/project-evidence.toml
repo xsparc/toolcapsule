@@ -916,3 +916,13 @@ roadmap_refs = ["docs/roadmap.md"]
 approval_ref = "conversation:2026-12-08-portfolio-milestones"
 acceptance_refs = ["docs/architecture.md"]
 evidence_refs = ["tests/runtime.rs"]
+
+[[work_items]]
+id = "TC-RECEIPT-INCLUSION"
+title = "Check receipt membership in a retained audit prefix"
+status = "active"
+requirement_ids = ["REQ-AUDIT-CHECKPOINTS"]
+roadmap_refs = ["docs/roadmap.md"]
+approval_ref = "conversation:2026-12-13-portfolio-sweep"
+acceptance_refs = ["docs/audit-checkpoints.md"]
+evidence_refs = ["tests/checkpoints.rs"]

@@ -355,6 +355,9 @@ enum Command {
     AuditVerify {
         #[arg(long)]
         audit: PathBuf,
+        /// Require this saved receipt in the trusted prefix. Requires a checkpoint.
+        #[arg(long)]
+        receipt: Option<PathBuf>,
         /// Previously retained trusted checkpoint; require this prefix to remain intact.
         #[arg(long)]
         checkpoint: Option<PathBuf>,
@@ -1013,12 +1016,13 @@ async fn execute(cli: Cli) -> Result<u8, Error> {
         }
         Command::AuditVerify {
             audit,
+            receipt,
             checkpoint,
             exact,
             signed_checkpoint,
             trust,
         } => {
-            if exact && checkpoint.is_none() && signed_checkpoint.is_none() {
+            if (exact || receipt.is_some()) && checkpoint.is_none() && signed_checkpoint.is_none() {
                 return Err(Error::Format);
             }
             let bytes = read_file(&audit, MAX_AUDIT_BYTES)?;
@@ -1029,13 +1033,21 @@ async fn execute(cli: Cli) -> Result<u8, Error> {
                 )?),
                 _ => None,
             };
-            let (entries, checkpoint) = match (anchor, checkpoint) {
-                (Some(anchor), _) => verify_log_against(&bytes, &anchor, exact)?,
+            let anchor = match (anchor, checkpoint) {
+                (Some(anchor), _) => Some(anchor),
                 (None, Some(path)) => {
-                    let anchor: AuditCheckpoint = read_json(&path, MAX_CHECKPOINT_BYTES)?;
-                    verify_log_against(&bytes, &anchor, exact)?
+                    Some(read_json::<AuditCheckpoint>(&path, MAX_CHECKPOINT_BYTES)?)
                 }
+                (None, None) => None,
+            };
+            let (entries, checkpoint) = match (anchor, receipt) {
+                (Some(anchor), Some(path)) => {
+                    let expected: Receipt = read_json(&path, 64 * 1024)?;
+                    verify_receipt_against(&bytes, &anchor, exact, &expected)?
+                }
+                (Some(anchor), None) => verify_log_against(&bytes, &anchor, exact)?,
                 (None, None) => verify_log(&bytes)?,
+                (None, Some(_)) => return Err(Error::Format),
             };
             print_json(&serde_json::json!({"entries":entries,"checkpoint":checkpoint}))?;
         }

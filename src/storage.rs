@@ -74,7 +74,7 @@ pub fn append_audit(path: &Path, receipt: Receipt) -> Result<AuditEntry, Error> 
 }
 
 pub fn verify_log(bytes: &[u8]) -> Result<(u64, String), Error> {
-    verify_chain(bytes, None)
+    verify_chain(bytes, None, None)
 }
 
 /// Verify every entry and require the trusted anchor to match an observed prefix.
@@ -85,7 +85,28 @@ pub fn verify_log_against(
     exact: bool,
 ) -> Result<(u64, String), Error> {
     anchor.validate()?;
-    let head = verify_chain(bytes, Some(anchor))?;
+    verify_anchored(bytes, anchor, exact, None)
+}
+
+/// Check receipt membership within the retained prefix. Later entries still
+/// have to verify, but cannot establish membership in the trusted history.
+pub fn verify_receipt_against(
+    bytes: &[u8],
+    anchor: &AuditCheckpoint,
+    exact: bool,
+    receipt: &Receipt,
+) -> Result<(u64, String), Error> {
+    anchor.validate()?;
+    verify_anchored(bytes, anchor, exact, Some(receipt))
+}
+
+fn verify_anchored(
+    bytes: &[u8],
+    anchor: &AuditCheckpoint,
+    exact: bool,
+    receipt: Option<&Receipt>,
+) -> Result<(u64, String), Error> {
+    let head = verify_chain(bytes, Some(anchor), receipt)?;
     if exact && head.0 != anchor.entries {
         return Err(Error::Audit);
     }
@@ -101,22 +122,30 @@ pub fn checkpoint_log(bytes: &[u8]) -> Result<AuditCheckpoint, Error> {
     })
 }
 
-fn verify_chain(bytes: &[u8], anchor: Option<&AuditCheckpoint>) -> Result<(u64, String), Error> {
+fn verify_chain(
+    bytes: &[u8],
+    anchor: Option<&AuditCheckpoint>,
+    receipt: Option<&Receipt>,
+) -> Result<(u64, String), Error> {
     if bytes.len() > MAX_AUDIT_BYTES || (!bytes.is_empty() && !bytes.ends_with(b"\n")) {
         return Err(Error::Audit);
     }
+    let mut found = receipt.is_none();
     let mut sequence = 0;
     let mut previous = String::new();
     for line in bytes.split(|&b| b == b'\n').filter(|l| !l.is_empty()) {
         let entry: AuditEntry = serde_json::from_slice(line).map_err(|_| Error::Audit)?;
         entry.verify(sequence, &previous)?;
+        if anchor.is_some_and(|a| sequence < a.entries) && receipt == Some(&entry.receipt) {
+            found = true;
+        }
         previous = entry.hash;
         sequence += 1;
         if anchor.is_some_and(|a| a.entries == sequence && a.checkpoint != previous) {
             return Err(Error::Audit);
         }
     }
-    if anchor.is_some_and(|a| a.entries > sequence) {
+    if !found || anchor.is_some_and(|a| a.entries > sequence) {
         return Err(Error::Audit);
     }
     Ok((sequence, previous))

@@ -224,3 +224,5 @@ offline evidence features. [ADR 0029](decisions/0029-runtime-security-migration.
 selects patched Wasmtime 50.0.4, Ed25519 dependencies and affected transitive
 patches, a new replay profile, fixed signature compatibility fixtures and a
 mandatory CI advisory gate. See [validation](governance/security-migration-validation.md).
+
+The audit checkpoint path now checks full receipt membership in a retained prefix while verifying every appended entry.

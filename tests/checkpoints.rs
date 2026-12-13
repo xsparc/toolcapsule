@@ -100,3 +100,64 @@ fn empty_anchor_has_explicit_semantics_and_invalid_anchors_fail() {
     }
     assert!(checkpoint_log(&vec![b'\n'; MAX_AUDIT_BYTES + 1]).is_err());
 }
+
+fn receipt(seed: u64) -> Receipt {
+    serde_json::from_slice::<AuditEntry>(&log(&[seed]))
+        .unwrap()
+        .receipt
+}
+
+#[test]
+fn membership_is_bound_to_the_retained_prefix_and_full_chain() {
+    let anchor = checkpoint_log(&log(&[1, 2])).unwrap();
+    let mut full = log(&[1, 2, 3]);
+    assert_eq!(
+        verify_receipt_against(&full, &anchor, false, &receipt(2))
+            .unwrap()
+            .0,
+        3
+    );
+    assert!(verify_receipt_against(&full, &anchor, true, &receipt(2)).is_err());
+    assert!(verify_receipt_against(&full, &anchor, false, &receipt(3)).is_err());
+    assert!(
+        verify_receipt_against(&full, &checkpoint_log(b"").unwrap(), false, &receipt(1)).is_err()
+    );
+    let mut changed = receipt(1);
+    changed.stderr_sha256 = "0".repeat(64);
+    assert!(verify_receipt_against(&full, &anchor, false, &changed).is_err());
+    assert!(verify_receipt_against(&log(&[1, 4]), &anchor, false, &receipt(1)).is_err());
+    full.extend(b"{}\n");
+    assert!(verify_receipt_against(&full, &anchor, false, &receipt(1)).is_err());
+}
+
+#[test]
+fn cli_receipt_requires_a_checkpoint_and_never_prints_guest_fields() {
+    use std::{fs, process::Command};
+    let dir = tempfile::tempdir().unwrap();
+    let audit = dir.path().join("log");
+    let retained = dir.path().join("checkpoint");
+    let saved = dir.path().join("receipt");
+    fs::write(&audit, log(&[1, 2])).unwrap();
+    fs::write(
+        &retained,
+        serde_json::to_vec(&checkpoint_log(&log(&[1])).unwrap()).unwrap(),
+    )
+    .unwrap();
+    for (seed, anchored, expected) in [(1, true, 0), (2, true, 2), (1, false, 2)] {
+        fs::write(&saved, serde_json::to_vec(&receipt(seed)).unwrap()).unwrap();
+        let mut command = Command::new(env!("CARGO_BIN_EXE_toolcapsule"));
+        command
+            .args(["audit-verify", "--audit"])
+            .arg(&audit)
+            .arg("--receipt")
+            .arg(&saved);
+        if anchored {
+            command.arg("--checkpoint").arg(&retained);
+        }
+        let output = command.output().unwrap();
+        assert_eq!(output.status.code(), Some(expected));
+        for stream in [output.stdout, output.stderr] {
+            assert!(!String::from_utf8_lossy(&stream).contains("fixture"));
+        }
+    }
+}
