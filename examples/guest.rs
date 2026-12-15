@@ -20,6 +20,20 @@ fn main() {
             println!("capabilities-denied");
         }
         "sleep" => std::thread::sleep(std::time::Duration::from_secs(60)),
+        "duplex" | "overflow-out" | "overflow-err" => {
+            let mut out = std::io::stdout().lock();
+            let mut err = std::io::stderr().lock();
+            out.write_all(&[b'a'; 64]).unwrap();
+            // A full WASI pipe can report Closed on the flush itself.
+            let _ = out.flush();
+            let _ = err.write_all(&[b'b'; 64]);
+            if input.trim() == "overflow-out" {
+                let _ = out.write_all(b"x").and_then(|_| out.flush());
+            }
+            if input.trim() == "overflow-err" {
+                let _ = err.write_all(b"y");
+            }
+        }
         "flood" => {
             let _ = std::io::stdout().write_all(&vec![b'x'; 1_000_000]);
         }

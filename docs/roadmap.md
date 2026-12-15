@@ -226,3 +226,9 @@ patches, a new replay profile, fixed signature compatibility fixtures and a
 mandatory CI advisory gate. See [validation](governance/security-migration-validation.md).
 
 The audit checkpoint path now checks full receipt membership in a retained prefix while verifying every appended entry.
+
+## WASI stream isolation
+
+`cargo test --locked --test runtime independent_wasi_stream_limits` exercises
+the compiled guest at both output limits, across batch reuse and replay.
+Rebuild the guest fixture before running the test.

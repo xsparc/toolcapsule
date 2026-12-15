@@ -194,3 +194,12 @@ See `docs/decisions/0028-saved-format-diagnostics.md` for the evidence boundary.
 ## Update the pinned runtime and replay identity
 
 Use Wasmtime and wasmtime-wasi 50.0.4 for WASI 0.2 execution. The runtime profile includes the engine version. Workers must be rebuilt and restarted before they use the patched engine. Keep earlier receipts as historical records. A worker running 50.0.4 rejects replay under a different profile. ADR 0029 records the engine and Ed25519 dependency migration; package and checkpoint wire formats remain unchanged, but embedding code uses ed25519-dalek 3.x key types.
+
+## Independent output limits and replay
+
+The signed `output_bytes` limit applies separately to each invocation's stdout
+and stderr. Budget for both streams when sizing concurrent batches. The WASI
+fixture fills both pipes, attempts one extra byte on each in separate jobs,
+and runs a failing command alongside a fresh invocation. A guest may ignore
+write errors. A successful outcome alone does not prove complete output.
+Replay checks both digests even when stdout is unchanged.
