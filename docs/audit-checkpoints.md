@@ -56,3 +56,15 @@ Retain the latest accepted checkpoint independently: an old valid signed anchor
 can be replayed. Signing supplied JSON does not reread or validate its original log.
 The envelope is limited to 8192 bytes and decoded checkpoint JSON to 4096 bytes.
 See [ADR 0008](decisions/0008-signed-audit-checkpoints.md) for the wire contract.
+
+## Check a saved execution receipt
+
+`toolcapsule audit-verify --audit audit.jsonl --checkpoint checkpoint.json --receipt receipt.json`
+
+Supply the separately retained checkpoint or use the signed checkpoint and
+its trust store. All receipt fields must match one entry inside that prefix.
+A receipt found only in later append operations fails. The entire chain,
+including later entries, must still verify. Add `--exact` to prohibit any
+suffix. On success the command prints the full chain head and count only.
+This proves inclusion relative to the anchor. It cannot prove execution
+truth or make a checkpoint stored alongside a writable log trustworthy.
