@@ -523,9 +523,12 @@ async fn independent_wasi_stream_limits_survive_batch_reuse_and_bind_replay() {
 
     let mut receipt = Receipt::new(&tool, b"duplex", 0, &results[0]);
     assert_eq!(receipt.replay(&tool, b"duplex").await.unwrap(), results[0]);
+    let original = receipt.stderr_sha256.clone();
     receipt.stderr_sha256.clone_from(&receipt.stdout_sha256);
     assert!(matches!(
         receipt.replay(&tool, b"duplex").await,
         Err(Error::Replay)
     ));
+    receipt.stderr_sha256 = original;
+    assert_eq!(receipt.replay(&tool, b"duplex").await.unwrap(), results[0]);
 }
