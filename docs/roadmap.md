@@ -232,3 +232,9 @@ The audit checkpoint path now checks full receipt membership in a retained prefi
 `cargo test --locked --test runtime independent_wasi_stream_limits` exercises
 the compiled guest at both output limits, across batch reuse and replay.
 Rebuild the guest fixture before running the test.
+
+## Wasmtime 50.0.5 maintenance
+
+Follow ADR 0029 for the December 18 patches. Require an unchanged capability
+set, a clean full lockfile audit and explicit rejection of 50.0.4 receipts.
+See [runtime upgrade guidance](security.md).
