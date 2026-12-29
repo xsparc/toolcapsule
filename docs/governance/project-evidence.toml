@@ -936,3 +936,13 @@ roadmap_refs = ["docs/roadmap.md"]
 approval_ref = "conversation:2026-12-12-portfolio-sweep"
 acceptance_refs = ["docs/architecture.md"]
 evidence_refs = ["tests/runtime.rs", "examples/guest.rs"]
+
+[[work_items]]
+id = "TC-ENGINE-DEC18"
+title = "Patch the WASI runtime and separate old receipts"
+status = "active"
+requirement_ids = ["REQ-WASI-RUNTIME"]
+roadmap_refs = ["docs/roadmap.md"]
+approval_ref = "conversation:2026-12-21-portfolio-sweep"
+acceptance_refs = ["docs/security.md"]
+evidence_refs = ["tests/runtime.rs", "Cargo.lock"]

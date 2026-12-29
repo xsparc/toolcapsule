@@ -2,7 +2,7 @@
 
 ToolCapsule is an embeddable Rust library with thin CLI and MCP adapters.
 The initial contract is a WASI 0.2 command: UTF-8 input on stdin, bounded stdout
-and stderr, and an exit result. Wasmtime is pinned to stable 50.0.4 in the
+and stderr, and an exit result. Wasmtime is pinned to stable 50.0.5 in the
 execution slice. WASI 0.3 async integration is a subsequent compatibility slice.
 
 ## Trust and execution boundaries
@@ -193,7 +193,7 @@ See `docs/decisions/0028-saved-format-diagnostics.md` for the evidence boundary.
 
 ## Update the pinned runtime and replay identity
 
-Use Wasmtime and wasmtime-wasi 50.0.4 for WASI 0.2 execution. The runtime profile includes the engine version. Workers must be rebuilt and restarted before they use the patched engine. Keep earlier receipts as historical records. A worker running 50.0.4 rejects replay under a different profile. ADR 0029 records the engine and Ed25519 dependency migration; package and checkpoint wire formats remain unchanged, but embedding code uses ed25519-dalek 3.x key types.
+Use Wasmtime and wasmtime-wasi 50.0.5 for WASI 0.2 execution. The runtime profile includes the engine version. Workers must be rebuilt and restarted before they use the patched engine. Keep earlier receipts as historical records. A worker running 50.0.5 rejects replay under a different profile. ADR 0029 records the engine and Ed25519 dependency migration; package and checkpoint wire formats remain unchanged, but embedding code uses ed25519-dalek 3.x key types.
 
 ## Independent output limits and replay
 
