@@ -2,10 +2,12 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 
 
@@ -48,6 +50,39 @@ def serialize(payload):
             lines.append(f"\n[[{group}]]")
             lines.extend(f"{key} = {json.dumps(value)}" for key, value in record.items())
     return "\n".join(lines) + "\n"
+
+
+def engine_identity(manifest, lock, profile):
+    versions = set()
+    for name in ("wasmtime", "wasmtime-wasi"):
+        pin = manifest["dependencies"][name]["version"]
+        if not re.fullmatch(r"=\d+\.\d+\.\d+", pin):
+            return False
+        locked = [item["version"] for item in lock["package"] if item["name"] == name]
+        if locked != [pin[1:]]:
+            return False
+        versions.add(pin[1:])
+    return len(versions) == 1 and f"-wasmtime-{versions.pop()}-wasip2-" in profile
+
+
+class EngineEvidenceTests(unittest.TestCase):
+    def test_current_profile_and_drift(self):
+        root = CHECKER.parents[1]
+        manifest = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf8"))
+        lock = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf8"))
+        source = (root / "src/runtime.rs").read_text(encoding="utf8")
+        profile, = re.findall(r'^pub const PROFILE: &str = "([^"]+)";$', source, re.M)
+        self.assertTrue(engine_identity(manifest, lock, profile))
+        self.assertFalse(engine_identity(manifest, lock, "toolcapsule-v1-wasmtime-0.0.0-wasip2-old"))
+        for name in ("wasmtime", "wasmtime-wasi"):
+            with self.subTest(package=name):
+                altered = deepcopy(manifest)
+                altered["dependencies"][name]["version"] = ">=1"
+                self.assertFalse(engine_identity(altered, lock, profile))
+                extra = {"package": lock["package"] + [{"name": name, "version": "0.0.0"}]}
+                self.assertFalse(engine_identity(manifest, extra, profile))
+                missing = {"package": [p for p in lock["package"] if p["name"] != name]}
+                self.assertFalse(engine_identity(manifest, missing, profile))
 
 
 class GovernanceCliTests(unittest.TestCase):

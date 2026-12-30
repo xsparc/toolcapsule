@@ -238,3 +238,14 @@ Rebuild the guest fixture before running the test.
 Follow ADR 0029 for the December 18 patches. Require an unchanged capability
 set, a clean full lockfile audit and explicit rejection of 50.0.4 receipts.
 See [runtime upgrade guidance](security.md).
+
+## Runtime identity review
+
+The December 30 review checked 151 distinct evidence paths and traced
+REQ-WASI-RUNTIME from ADR 0029 through the 50.0.5 pins to the receipt
+replay tests. Keep the next review on January 29. Run
+`python -B -m unittest discover -s scripts -p test_governance.py` after
+engine updates. The test requires one exact locked version of each engine
+crate, equal versions and agreement with the runtime profile. If the profile
+declaration changes shape, review the extraction rule alongside it. The
+existing strict date check and replay rejection tests still apply.

@@ -62,8 +62,8 @@ source_priority = ["docs/architecture.md", "docs/roadmap.md", "docs/decisions/",
 dhf_is_authoritative = false
 
 [review]
-last_reviewed = "2026-11-28"
-review_due = "2026-12-28"
+last_reviewed = "2026-12-30"
+review_due = "2027-01-29"
 
 [[objectives]]
 id = "OBJ-SAFE-TOOLS"
@@ -946,3 +946,13 @@ roadmap_refs = ["docs/roadmap.md"]
 approval_ref = "conversation:2026-12-21-portfolio-sweep"
 acceptance_refs = ["docs/security.md"]
 evidence_refs = ["tests/runtime.rs", "Cargo.lock"]
+
+[[work_items]]
+id = "TC-REPLAY-PINS"
+title = "Keep the replay profile bound to both locked WASI engine dependencies"
+status = "active"
+requirement_ids = ["REQ-WASI-RUNTIME"]
+roadmap_refs = ["docs/roadmap.md"]
+approval_ref = "conversation:2026-12-30-portfolio-sweep"
+acceptance_refs = ["docs/architecture.md"]
+evidence_refs = ["scripts/test_governance.py", "tests/runtime.rs", "Cargo.lock"]
